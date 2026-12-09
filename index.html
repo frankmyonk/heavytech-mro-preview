@@ -63,7 +63,7 @@
   .ht-wrap.light-mode .eu-bg-svg path {
     stroke: rgba(23, 25, 29, 0.25);
   }
-  .eu-bg-svg path#ES, .eu-bg-svg path#PL, .eu-bg-svg path#RO {
+  .eu-bg-svg path#ES, .eu-bg-svg path#PL, .eu-bg-svg path#RO, .eu-bg-svg path#CY {
     stroke: rgba(200, 32, 43, 0.72);
     stroke-width: 1.3;
   }
@@ -73,7 +73,17 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    opacity: 0.22;
+    opacity: 0.25;
+    transition: all 0.35s ease;
+  }
+  .ht-wrap.mode-m1 .bg-map-svg,
+  .ht-wrap.mode-m2 .bg-map-svg {
+    width: 390px;
+    height: 290px;
+    left: 50%;
+    top: 64px;
+    transform: translateX(-50%);
+    opacity: 0.28;
   }
   .ht-wrap.light-mode   .eu-bg-svg path {
     fill: none;
@@ -395,14 +405,121 @@
     0%   { opacity: 0; transform: translateX(-14px) scale(0.97); }
     100% { opacity: 1; transform: translateX(0) scale(1); }
   }
-  .detail-photo {
+  .detail-media-wrap {
+    position: relative;
     width: 100%;
     aspect-ratio: 1 / 1;
-    height: auto;
+    overflow: hidden;
+    border-top: 2px solid var(--ht-red);
+    background: #111317;
+  }
+  .detail-photo {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
     display: block;
-    border-top: 2px solid var(--ht-red);
-    background: #17191D;
+    filter: contrast(1.1) saturate(0.82) brightness(0.95);
+  }
+  /* Aerospace HUD overlay on video */
+  .hud-scanlines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(23, 25, 29, 0.22) 0px,
+        rgba(23, 25, 29, 0.22) 1px,
+        transparent 1px,
+        transparent 3px
+      ),
+      radial-gradient(circle at 50% 50%, transparent 52%, rgba(11, 13, 16, 0.62) 100%);
+  }
+  .hud-brackets {
+    position: absolute;
+    inset: 8px;
+    pointer-events: none;
+  }
+  .hud-brackets::before, .hud-brackets::after,
+  .hud-brackets span::before, .hud-brackets span::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: rgba(243, 245, 246, 0.65);
+    border-style: solid;
+  }
+  .hud-brackets::before { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; }
+  .hud-brackets::after  { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
+  .hud-brackets span::before { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; }
+  .hud-brackets span::after  { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; }
+
+  .hud-top-bar {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    font-family: "Montserrat", monospace;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: rgba(243, 245, 246, 0.9);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  }
+  .hud-rec {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(17, 19, 23, 0.62);
+    border: 1px solid rgba(200, 32, 43, 0.55);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .hud-rec-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #FF3131;
+    box-shadow: 0 0 6px #FF3131;
+    animation: recBlink 1.4s ease-in-out infinite;
+  }
+  @keyframes recBlink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.25; }
+  }
+  .hud-hub {
+    background: rgba(17, 19, 23, 0.62);
+    border: 1px solid rgba(166, 173, 181, 0.35);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .hud-crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: 0.45;
+  }
+  .hud-bottom-bar {
+    position: absolute;
+    bottom: 11px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8px;
+    letter-spacing: 0.08em;
+    color: rgba(243, 245, 246, 0.72);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
   }
   .detail-body {
     padding: 11px 13px 12px;
@@ -505,10 +622,38 @@
   }
   .m-tile .num { display: block; font-size: 8px; font-weight: 800; color: var(--ht-red); }
   .m-tile .title { display: block; font-family: "Montserrat", "Arial Black", sans-serif; font-weight: 900; font-size: 9.5px; }
-  .ht-wrap.mode-m1 .detail-panel {
+  .ht-wrap.mode-m1 .detail-panel,
+  .ht-wrap.mode-m2 .detail-panel {
     width: 100%;
-    min-height: 126px;
+    flex-direction: row;
+    align-items: stretch;
+    min-height: 132px;
   }
+  .ht-wrap.mode-m1 .detail-body,
+  .ht-wrap.mode-m2 .detail-body {
+    flex: 1;
+    min-width: 0;
+    min-height: auto;
+    padding: 9px 10px;
+  }
+  .ht-wrap.mode-m1 .detail-media-wrap,
+  .ht-wrap.mode-m2 .detail-media-wrap {
+    width: 132px;
+    flex-shrink: 0;
+    aspect-ratio: 1 / 1;
+    border-top: none;
+    border-left: 2px solid var(--ht-red);
+  }
+  .ht-wrap.mode-m1 .hud-top-bar,
+  .ht-wrap.mode-m2 .hud-top-bar {
+    top: 6px; left: 6px; right: 6px; font-size: 7px;
+  }
+  .ht-wrap.mode-m1 .hud-bottom-bar,
+  .ht-wrap.mode-m2 .hud-bottom-bar {
+    bottom: 5px; left: 6px; right: 6px; font-size: 6.5px;
+  }
+  .ht-wrap.mode-m1 .hud-hub,
+  .ht-wrap.mode-m2 .hud-hub { display: none; }
   .ht-wrap.mode-m1 .sticky-aog,
   .ht-wrap.mode-m2 .sticky-aog {
     display: flex;
@@ -577,15 +722,13 @@
   .ht-wrap.mode-m2 .node-4 { top: 50%; left: 2%; }
   .ht-wrap.mode-m2 .node-5 { bottom: 18%; right: 9%; }
   .ht-wrap.mode-m2 .node-6 { bottom: 18%; left: 9%; }
-  .ht-wrap.mode-m2 .detail-panel {
-    width: 100%;
-    min-height: 126px;
-  }
 
   /* Auto-switch on genuinely narrow screens */
   @media (max-width: 700px) {
     .ht-wrap:not(.mode-m2) .tunnel-stage { grid-template-columns: 1fr; padding: 12px; }
-    .ht-wrap:not(.mode-m2) .detail-panel { width: 100%; }
+    .ht-wrap:not(.mode-m2) .detail-panel { width: 100%; flex-direction: row; align-items: stretch; }
+    .ht-wrap:not(.mode-m2) .detail-body { flex: 1; min-width: 0; min-height: auto; padding: 9px 10px; }
+    .ht-wrap:not(.mode-m2) .detail-media-wrap { width: 132px; flex-shrink: 0; border-top: none; border-left: 2px solid var(--ht-red); }
   }
 </style>
 </head>
@@ -596,7 +739,7 @@
     <div class="bg-cloud c1"></div>
     <div class="bg-cloud c2"></div>
     <div class="bg-cloud c3"></div>
-    <svg class="bg-map-svg eu-bg-svg" viewBox="0 0 1000 684" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <svg class="bg-map-svg eu-bg-svg" viewBox="220 185 720 495" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
       
 
  <path d="M654.7 528.1l0.5 0.4 2 2.9 1.4 0.5 1.9 1.3 1.4 3.2 0.1 2.2-0.5 2.6 0.3 2.1-0.8 0.8 0.7 2 0.2 1.9 1.2 2.2 1.2 1.1 1.3 2.4 1.6-0.2 1.3 1.1 0 1.1 1.1 1.8-0.8 2.6-1.7 0.8-1.2 3.1-0.3 2-0.6 0.5-1.9 0.3-1.7 1.3 1 2.2-0.9 0.7-0.3 1.5-0.7 0.7-2.7-0.9-0.7-2.5-1.7-2.7-4.9-2.6-1.2-1.1 0.4-1.5-0.1-1.4-1.4-2.4 0.3-2.6 0.8-2.2-0.3-2.7 0.1-2.1-0.7-2.9 0.5-2.1 0.9-1.3-0.2-2.2-1.5-1.1-1.6-0.2 0-3.1-0.3-0.6 1.7 0-1.7-2.8 3.2-5.3 1.1 0.3 0.8 2.1 3.4-1.2z" id="AL" name="Albania">
@@ -972,9 +1115,23 @@ function selectNode(id) {
   const d = DATA[id];
   const imgSrc = PHOTOS[id] || '';
   const vidSrc = VIDEOS[id] || '';
-  const mediaHtml = vidSrc
+  const camNum = id === 'home' ? '00' : '0' + id;
+  const mediaInner = vidSrc
     ? `<video class="detail-photo" src="${vidSrc}" poster="${imgSrc}" autoplay loop muted playsinline></video>`
     : `<img class="detail-photo" src="${imgSrc}" alt="${d.title}" />`;
+
+  const mediaHtml = `
+    <div class="detail-media-wrap">
+      ${mediaInner}
+      <div class="hud-scanlines"></div>
+      <div class="hud-brackets"><span></span></div>
+      <svg class="hud-crosshair" viewBox="0 0 24 24" fill="none" stroke="#F3F5F6" stroke-width="1">
+        <line x1="12" y1="0" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="24"/>
+        <line x1="0" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="24" y2="12"/>
+        <circle cx="12" cy="12" r="2.2" stroke="#FF3131"/>
+      </svg>
+    </div>
+  `;
 
   const panel = document.getElementById('detailPanel');
   panel.classList.remove('pop');
